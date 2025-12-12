@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mini Web App | Belonging Boost</title>
+  <style>
+    :root { --bg:#0b1220; --card:rgba(255,255,255,.08); --text:#e5e7eb; --muted:rgba(229,231,235,.7); --accent:#a7f3d0; }
+    body { margin:0; font-family:system-ui, -apple-system, Segoe UI, Roboto, Arial; background:var(--bg); color:var(--text); }
+    .wrap { max-width: 900px; margin: 0 auto; padding: 18px; }
+    .top { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:14px 16px; border-radius:16px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.10); }
+    a { color: var(--text); text-decoration:none; opacity:.9; }
+    a:hover { text-decoration: underline; opacity:1; }
+    .grid { display:grid; grid-template-columns: 1.1fr .9fr; gap:16px; margin-top:16px; }
+    .card { padding:18px; border-radius:18px; background:var(--card); border:1px solid rgba(255,255,255,.10); }
+    h1 { margin:0 0 6px; font-size: 1.6rem; }
+    .muted { color: var(--muted); }
+    label { display:block; margin:10px 0 6px; }
+    input, select { width:100%; padding:10px 12px; border-radius:12px; border:1px solid rgba(255,255,255,.15); background:rgba(0,0,0,.18); color:var(--text); }
+    button { margin-top:10px; width:100%; padding:10px 12px; border-radius:12px; border:0; background:var(--accent); color:#03110c; font-weight:800; cursor:pointer; }
+    button:active { transform: translateY(1px); }
+    .pill { display:inline-block; padding:6px 10px; border-radius:999px; background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.12); margin-right:8px; }
+    .big { font-size: 1.2rem; font-weight: 800; }
+    .hint { margin-top:10px; padding:10px 12px; border-radius:12px; background:rgba(56,189,248,.12); border:1px solid rgba(56,189,248,.25); }
+    @media (max-width: 900px){ .grid{ grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div><strong>Belonging Boost</strong> <span class="muted">mini web app</span></div>
+      <div>
+        <a href="scratch.html">Back to Scratch</a> ·
+        <a href="index.html">Professional Site</a>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h1>Guess the Number 🎯</h1>
+        <p class="muted">A quick game + a small “belonging challenge” each round.</p>
+
+        <div class="pill">Streak: <span id="streak">0</span></div>
+        <div class="pill">Attempts left: <span id="left">—</span></div>
+
+        <label for="mode">Difficulty</label>
+        <select id="mode">
+          <option value="10">Easy (1–10)</option>
+          <option value="25">Medium (1–25)</option>
+          <option value="50">Hard (1–50)</option>
+        </select>
+
+        <label for="guess">Your guess</label>
+        <input id="guess" type="number" placeholder="Enter a number..." />
+
+        <button id="btnGuess">Submit Guess</button>
+        <button id="btnNew" style="background: rgba(255,255,255,.12); color: var(--text); font-weight:700;">New Round</button>
+
+        <div class="hint" id="feedback">Choose a difficulty and start a round.</div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-top:0;">Belonging Challenge 💬</h2>
+        <p class="muted">Each round, do one small action that builds connection.</p>
+        <div class="hint" id="challenge">Click “New Round” to generate a challenge.</div>
+      
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const challenges = [
+      "Send a 1-sentence check-in to a friend.",
+      "Introduce yourself to someone new in class today.",
+      "Compliment someone’s effort (not just results).",
+      "Ask someone how their week is going—and really listen.",
+      "Invite someone to study for 20 minutes together.",
+      "Thank a TA/professor for something specific."
+    ];
+
+    let target = null;
+    let max = 10;
+    let attemptsLeft = 0;
+    let streak = 0;
+
+    const modeEl = document.getElementById("mode");
+    const guessEl = document.getElementById("guess");
+    const feedbackEl = document.getElementById("feedback");
+    const challengeEl = document.getElementById("challenge");
+    const leftEl = document.getElementById("left");
+    const streakEl = document.getElementById("streak");
+
+    function newRound() {
+      max = Number(modeEl.value);
+      target = Math.floor(Math.random() * max) + 1;
+      attemptsLeft = Math.max(3, Math.ceil(Math.log2(max)) + 1);
+      leftEl.textContent = attemptsLeft;
+      feedbackEl.textContent = `New round started! Guess a number from 1 to ${max}.`;
+      challengeEl.textContent = challenges[Math.floor(Math.random() * challenges.length)];
+      guessEl.value = "";
+      guessEl.focus();
+    }
+
+    function submitGuess() {
+      if (!target) {
+        feedbackEl.textContent = "Start a round first (click “New Round”).";
+        return;
+      }
+      const g = Number(guessEl.value);
+      if (!g || g < 1 || g > max) {
+        feedbackEl.textContent = `Enter a valid number between 1 and ${max}.`;
+        return;
+      }
+
+      attemptsLeft--;
+      leftEl.textContent = attemptsLeft;
+
+      if (g === target) {
+        streak++;
+        streakEl.textContent = streak;
+        feedbackEl.textContent = `✅ Correct! The number was ${target}. Your streak is now ${streak}. Start a new round!`;
+        target = null;
+        return;
+      }
+
+      if (attemptsLeft <= 0) {
+        feedbackEl.textContent = `❌ Out of attempts. The number was ${target}. Streak reset. Start a new round!`;
+        streak = 0;
+        streakEl.textContent = streak;
+        target = null;
+        return;
+      }
+
+      feedbackEl.textContent = g < target ? "Too low ⬇️ Try again." : "Too high ⬆️ Try again.";
+    }
+
+    document.getElementById("btnNew").addEventListener("click", newRound);
+    document.getElementById("btnGuess").addEventListener("click", submitGuess);
+    guessEl.addEventListener("keydown", (e) => { if (e.key === "Enter") submitGuess(); });
+
+    // Start one by default
+    newRound();
+  </script>
+</body>
+</html>

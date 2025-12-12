@@ -1,0 +1,6 @@
+.hero{
+  background: linear-gradient(135deg, #0b2a4a, #1f6aa5);
+  color: white;
+}
+a { text-decoration: none; }
+a:hover { text-decoration: underline; }
